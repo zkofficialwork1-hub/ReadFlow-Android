@@ -1,0 +1,10 @@
+import { useRouter } from 'expo-router';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import { useState } from 'react';
+import { useReader } from '@/reader/ReaderContext';
+
+export default function Import() { const router=useRouter(); const { importDocument }=useReader(); const [busy,setBusy]=useState(false);
+  const pick=async()=>{setBusy(true);try{const result=await DocumentPicker.getDocumentAsync({type:['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','text/plain'],copyToCacheDirectory:true,multiple:false});if(!result.canceled){const d=await importDocument(result.assets[0]);router.replace({pathname:'/reader',params:{id:d.id}})}}catch(e){Alert.alert('Unable to open document',e instanceof Error?e.message:'The file could not be imported.')}finally{setBusy(false)}};
+  return <View style={s.page}><Text style={s.back} onPress={()=>router.back()}>‹ Back</Text><Text style={s.heading}>Import document</Text><Text style={s.body}>Choose a PDF, DOCX, or TXT file from Android Files, Downloads, or local storage. ReadFlow keeps the original file unchanged.</Text><Pressable style={s.button} onPress={pick} disabled={busy}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>Browse phone storage</Text>}</Pressable><Text style={s.note}>Core reading works offline. Scanned PDFs with no extractable text are reported clearly; OCR is optional and never represented as successful when it is not available.</Text></View>}
+const s=StyleSheet.create({page:{flex:1,padding:24,paddingTop:60,backgroundColor:'#F7F9FC'},back:{color:'#2563EB',fontSize:16,marginBottom:28},heading:{fontSize:30,fontWeight:'800',color:'#102A43'},body:{fontSize:16,lineHeight:25,color:'#486581',marginTop:14},button:{marginTop:32,padding:18,borderRadius:15,backgroundColor:'#2563EB',alignItems:'center'},buttonText:{color:'#fff',fontWeight:'700',fontSize:16},note:{marginTop:24,color:'#829AB1',lineHeight:21}});
