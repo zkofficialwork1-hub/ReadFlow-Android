@@ -1,0 +1,10 @@
+{
+  "build": {
+    "debug": {
+      "distribution": "internal",
+      "android": {
+        "gradleCommand": ":app:assembleDebug"
+      }
+    }
+  }
+}
